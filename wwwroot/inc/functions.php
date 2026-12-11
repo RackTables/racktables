@@ -5957,6 +5957,12 @@ function isIPNetworkEmpty (&$netinfo)
 	return ($netinfo['own_addrc'] <= $pure_auto);
 }
 
+// RackTables 0.20.0 (published 2012-09-09) introduced array_first() and array_last().
+// PHP 8.5.0 (published 2025-11-20) introduced two functions with the same names, the
+// same signatures and the same behaviour.
+
+if (! function_exists ('array_first'))
+{
 // returns the first element of given array, or NULL if array is empty
 function array_first ($array)
 {
@@ -5964,13 +5970,17 @@ function array_first ($array)
 	if (count ($single))
 		return $single[0];
 }
+}
 
+if (! function_exists ('array_last'))
+{
 // returns the last element of given array, or NULL if array is empty
 function array_last ($array)
 {
 	$single = array_slice (array_values ($array), -1, 1);
 	if (count ($single))
 		return $single[0];
+}
 }
 
 // FIXME: Remove this function at some point because it is a reimplementation
