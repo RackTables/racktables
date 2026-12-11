@@ -4,6 +4,14 @@
 # framework. See accompanying file "COPYING" for the full copyright and
 # licensing information.
 
+function hijacked (string $reason): void
+{
+	echo '<h2 class=trerror>Error: installer hijacking detected!</h2>';
+	echo "({$reason})<br><br>";
+	echo 'Stop!  Verify the above diagnostics and check the web server ' .
+		'access log for any unauthorised activity before retrying.<br>';
+}
+
 function renderInstallerHTML()
 {
 $stepfunc[1] = 'not_already_installed';
@@ -62,7 +70,7 @@ if ($testres)
 	$next_step = $step + 1;
 	echo "<br><input type=submit value='proceed'>";
 }
-else
+elseif ($testres === FALSE)
 {
 	$next_step = $step;
 	echo "<br><input type=submit value='retry'>";
@@ -100,6 +108,12 @@ function init_config ()
 	function html_input_safe (string $s): string
 	{
 		return htmlspecialchars ($s, ENT_QUOTES, 'UTF-8');
+	}
+
+	// Make a string safe to use within single quotes in generated PHP code.
+	function php_single_quoted_safe (string $s): string
+	{
+		return addcslashes ($s, '\'\\');
 	}
 
 	function print_form
@@ -144,6 +158,12 @@ function init_config ()
 		echo '</table>';
 	}
 	global $path_to_secret_php;
+	clearstatcache (TRUE, $path_to_secret_php);
+	if (file_exists ($path_to_secret_php) && filesize ($path_to_secret_php))
+	{
+		hijacked ('The <tt>secret.php</tt> file already has contents.');
+		return FALSE;
+	}
 	if (!is_writable ($path_to_secret_php))
 	{
 		echo "The $path_to_secret_php file is not writable by web-server. Make sure it is.";
@@ -248,9 +268,9 @@ function init_config ()
 		return FALSE;
 	}
 	fwrite ($conf, "<?php\n# This file has been generated automatically by RackTables installer.\n");
-	fwrite ($conf, "\$pdo_dsn = '${pdo_dsn}';\n");
-	fwrite ($conf, "\$db_username = '" . $_REQUEST['mysql_username'] . "';\n");
-	fwrite ($conf, "\$db_password = '" . $_REQUEST['mysql_password'] . "';\n\n");
+	fwrite ($conf, "\$pdo_dsn = '" . php_single_quoted_safe ($pdo_dsn) . "';\n");
+	fwrite ($conf, "\$db_username = '" . php_single_quoted_safe ($_REQUEST['mysql_username']) . "';\n");
+	fwrite ($conf, "\$db_password = '" . php_single_quoted_safe ($_REQUEST['mysql_password']) . "';\n\n");
 	fwrite ($conf, <<<'ENDOFTEXT'
 # Set this if you need to override the default plugins directory.
 #$racktables_plugins_dir = '/path/to/plugins';
@@ -335,7 +355,7 @@ function check_config_access()
 	echo 'Please set ownership (<tt>chown</tt>) and/or permissions (<tt>chmod</tt>) ';
 	echo "of <tt>${path_to_secret_php}</tt> on the server filesystem as follows:";
 	echo '<div align=left><ul>';
-	echo '<li>The file MUST NOT be writable by the httpd process.</li>';
+	echo '<li><strong>The file MUST NOT be writable by the httpd process.</strong></li>';
 	echo '<li>The file MUST be readable by the httpd process.</li>';
 	echo '<li>The file should not be readable by anyone except the httpd process.</li>';
 	echo '<li>The file should not be writable by anyone.</li>';
@@ -474,12 +494,18 @@ function init_database_dynamic ()
 
 function congrats ()
 {
-	echo 'Congratulations! RackTables installation is complete. After pressing Proceed you will ';
-	echo 'enter the system. Authenticate with <strong>admin</strong> username.<br>RackTables project has a ';
+	echo 'Congratulations! RackTables installation is complete. ';
+	echo '<p class=trwarning>Please remove the file ' .
+		'<tt>wwwroot/inc/install.php</tt> from the web server now.</p>';
+	echo "<p>Then access the installed RackTables <b><a href='{$_SERVER['PHP_SELF']}'>here</a></b> " .
+		"and authenticate as user \"admin\" using the password from the previous step.</p>";
+	echo 'RackTables project has a ';
 	echo "<a href='https://wiki.racktables.org/index.php?title=RackTablesAdminGuide'>";
 	echo "wiki</a> and a ";
 	echo "<a href='https://www.freelists.org/list/racktables-users'>mailing list</a> for users. Have fun.<br>";
-	return TRUE;
+	// Do not show a form submission button: it will not work after this
+	// file has been deleted.
+	return NULL;
 }
 
 function get_pseudo_file ($name)

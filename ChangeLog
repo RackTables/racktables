@@ -1,4 +1,5 @@
 0.22.1
+	CVE-2026-74910: Fix an RCE via init_config().
 	bugfix: squelch some warnings with PHP 8.0 (GH #280 by Dirk Meyer)
 	bugfix: fix warnings from shellcheck 0.9.0 in git-commit
 	bugfix: remove assertions that broke on PHP >= 8.0

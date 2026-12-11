@@ -1002,5 +1002,25 @@ function renderServerConfigurationReport ()
 		showError ('InnoDB test failed (is binary logging enabled?).');
 		$test_innodb = FALSE;
 	}
+	echo "<h2>platform</h2>\n";
 	platform_is_ok ($test_innodb);
+
+	global $path_to_secret_php, $racktables_rootdir;
+	echo "<h2>files</h2>\n";
+	echo "<table border=1 cellpadding=5>\n";
+	platform_generic_test
+	(
+		! is_writable ($path_to_secret_php),
+		'secret.php is not writable',
+		'IS WRITABLE',
+		'trerror'
+	);
+	platform_generic_test
+	(
+		! file_exists ("$racktables_rootdir/inc/install.php"),
+		'install.php has been removed',
+		'IS PRESENT',
+		'trwarning'
+	);
+	echo "</table>\n";
 }
