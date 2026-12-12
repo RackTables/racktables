@@ -18,9 +18,8 @@ web-server for RackTables is Apache httpd.
 | ------------------ | ----------------------------------------------------------------------- |
 | Debian 11-12       | `apt-get install mariadb-server`                                        |
 | FreeBSD 10         | `pkg install mysql56-server`                                            |
-| Ubuntu 20.04       | `apt-get install mariadb-server`                                        |
-| Ubuntu 22.04       | `apt-get install mariadb-server`                                        |
 | Ubuntu 24.04       | `apt-get install mariadb-server`                                        |
+| Ubuntu 26.04       | `apt-get install mariadb-server`                                        |
 | RHEL 7             | `yum install -y mariadb-server mariadb`                                 |
 
 ### 1.2. Enable Unicode in the MySQL/MariaDB server
@@ -28,7 +27,8 @@ web-server for RackTables is Apache httpd.
 | Distribution       | How to do                                                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | Debian 11-12       | No action required, comes configured for UTF-8 by default.                                                         |
-| Ubuntu 20.04       | No action required, comes configured for UTF-8 by default.                                                         |
+| Ubuntu 24.04       | No action required, comes configured for UTF-8 by default.                                                         |
+| Ubuntu 26.04       | No action required, comes configured for UTF-8 by default.                                                         |
 | RHEL 7             | add `character-set-server=utf8` line to `[server]` section of `/etc/my.cnf.d/server.cnf` file and restart mysqld   |
 
 ### 1.3. Install PHP and Apache httpd (or nginx)
@@ -123,9 +123,8 @@ and initialize the application.
 | Distribution    | Apache httpd UID:GID    | MySQL/MariaDB UNIX socket path   |
 | --------------- | ----------------------- | -------------------------------- |
 | Debian 11-12    | `www-data:www-data`     | `/run/mysqld/mysqld.sock`        |
-| Ubuntu 20.04    | `www-data:www-data`     | `/var/run/mysqld/mysqld.sock`    |
-| Ubuntu 22.04    | `www-data:www-data`     | `/run/mysqld/mysqld.sock`        |
 | Ubuntu 24.04    | `www-data:www-data`     | `/run/mysqld/mysqld.sock`        |
+| Ubuntu 26.04    | `www-data:www-data`     | `/run/mysqld/mysqld.sock`        |
 
 # How to upgrade RackTables
 
