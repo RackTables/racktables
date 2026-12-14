@@ -64,7 +64,20 @@ ENDOFTEXT;
 echo "<h1>${title}</h1><p>";
 
 echo "</p><form method=post>\n";
-$testres = $stepfunc[$step] ();
+
+// To reduce the space for TOCTOU, use an advisory lock to make sure at most
+// one installer step function is running at any time on the web server.
+if ((FALSE !== $lock = @fopen (__FILE__, 'r')) && flock ($lock, LOCK_EX))
+{
+	$testres = $stepfunc[$step] ();
+	flock ($lock, LOCK_UN);
+}
+else
+{
+	echo 'Error: failed to acquire a mutex!';
+	$testres = FALSE;
+}
+
 if ($testres)
 {
 	$next_step = $step + 1;
@@ -465,19 +478,22 @@ function init_database_dynamic ()
 {
 	connect_to_db_or_die();
 	global $dbxlink;
+
+	$result = $dbxlink->query ('SELECT COUNT(user_id) FROM UserAccount WHERE user_id = 1');
+	$nrecs = $result->fetch (PDO::FETCH_COLUMN);
+	$result->closeCursor();
+	if ($nrecs)
+	{
+		hijacked ('The administrator account already exists.');
+		return FALSE;
+	}
+
 	if (! isset ($_REQUEST['password']) || empty ($_REQUEST['password']))
 	{
-		$result = $dbxlink->query ('select count(user_id) from UserAccount where user_id = 1');
-		$row = $result->fetch (PDO::FETCH_NUM);
-		$nrecs = $row[0];
-		$result->closeCursor();
-		if (!$nrecs)
-		{
-			echo '<table border=1>';
-			echo '<caption>Administrator password not set</caption>';
-			echo '<tr><td><input type=password name=password></td></tr>';
-			echo '</table>';
-		}
+		echo '<table border=1>';
+		echo '<caption>Administrator password not set</caption>';
+		echo '<tr><td><input type=password name=password></td></tr>';
+		echo '</table>';
 		return FALSE;
 	}
 	else
