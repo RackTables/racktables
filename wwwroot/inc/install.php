@@ -97,6 +97,11 @@ function not_already_installed()
 // next steps until a working configuration file is in place.
 function init_config ()
 {
+	function html_input_safe (string $s): string
+	{
+		return htmlspecialchars ($s, ENT_QUOTES, 'UTF-8');
+	}
+
 	function print_form
 	(
 		$use_tcp = TRUE,
@@ -108,6 +113,12 @@ function init_config ()
 		$password = ''
 	)
 	{
+		$tcp_host = html_input_safe ($tcp_host);
+		$tcp_port = html_input_safe ($tcp_port);
+		$unix_socket = html_input_safe ($unix_socket);
+		$database = html_input_safe ($database);
+		$username = html_input_safe ($username);
+		$password = html_input_safe ($password);
 		echo "<input type=hidden name=save_config value=1>\n";
 		echo '<h3>Server-side MySQL setup of the database:</h3><div align=left><pre class=trok>';
 		echo "mysql&gt;\nCREATE DATABASE racktables_db CHARACTER SET utf8 COLLATE utf8_general_ci;\n";
@@ -226,7 +237,7 @@ function init_config ()
 			$_REQUEST['mysql_password']
 		);
 		echo "<h2 class=trerror>Database connection failed. Check parameters and try again.</h2>\n";
-		echo "PDO DSN: <tt class=trwarning>${pdo_dsn}</tt><br>";
+		printf ('PDO DSN: <tt class=trwarning>%s</tt><br>', html_input_safe ($pdo_dsn));
 		return FALSE;
 	}
 
