@@ -15,7 +15,7 @@ function hijacked (string $reason): void
 function renderInstallerHTML()
 {
 $stepfunc[1] = 'not_already_installed';
-$stepfunc[2] = 'platform_is_ok';
+$stepfunc[2] = 'check_platform';
 $stepfunc[3] = 'init_config';
 $stepfunc[4] = 'check_config_access';
 $stepfunc[5] = 'init_database_static';
@@ -109,6 +109,17 @@ function not_already_installed()
 		echo 'There seems to be no existing installation here, let\'s set one up now.<br>';
 		return TRUE;
 	}
+}
+
+function check_platform ()
+{
+	global $path_to_secret_php;
+
+	clearstatcache (TRUE, $path_to_secret_php);
+	if (! file_exists ($path_to_secret_php) || ! filesize ($path_to_secret_php))
+		return platform_is_ok();
+	echo 'Error: return to step 1.<br>';
+	return FALSE;
 }
 
 // Test that the web-server can write to the configuration file.
@@ -409,9 +420,7 @@ function init_database_static ()
 	unset ($result);
 	if (count ($tables))
 	{
-		echo 'Your database is already holding ' . count ($tables);
-		echo ' tables, so I will stop here and let you check it yourself.<br>';
-		echo 'There is some important data there probably.<br>';
+		hijacked ('The database already contains some tables.');
 		return FALSE;
 	}
 	echo 'Initializing the database...<br>';
