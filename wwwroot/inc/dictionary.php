@@ -4,16 +4,15 @@
 # framework. See accompanying file "COPYING" for the full copyright and
 # licensing information.
 
+function buildInsert (array $vlist): string
+{
+	return 'INSERT INTO Dictionary (dict_key, chapter_id, dict_value, dict_sticky) ' .
+		'VALUES ' . implode (', ', $vlist);
+}
+
 function reloadDictionary ($rows_per_query = 25)
 {
 	global $dictionary;
-
-	function buildInsert ($vlist)
-	{
-		$ret= 'INSERT INTO Dictionary (dict_key, chapter_id, dict_value, dict_sticky) VALUES ';
-		$ret .= implode (', ', $vlist);
-		return $ret;
-	}
 
 	// isNaturalNumber() depends on functions.php, which is not involved in an upgrade (see index.php).
 	$rows_per_query = (int) $rows_per_query;
