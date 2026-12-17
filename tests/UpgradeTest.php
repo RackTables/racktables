@@ -53,12 +53,12 @@ class UpgradeTest extends RTTestCase
 				ob_start ();
 				executeUpgradeBatch ($batchid);
 				$output = ob_get_clean ();
-				$this->assertNotContains ('queries failed', $output, "Upgrading from ${version} failed at ${batchid}");
+				$this->assertStringNotContainsString ('queries failed', $output, "Upgrading from ${version} failed at ${batchid}");
 			}
 			ob_start ();
 			executeUpgradeBatch ('dictionary');
 			$output = ob_get_clean ();
-			$this->assertNotContains ('queries failed', $output, "Upgrading from ${version} failed when reloading dictionary");
+			$this->assertStringNotContainsString ('queries failed', $output, "Upgrading from ${version} failed when reloading dictionary");
 		}
 	}
 }
